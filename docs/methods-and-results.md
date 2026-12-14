@@ -51,6 +51,6 @@ assumption held fixed and ΔC3* assigned each integer length between the mapped
 0.774. These values are an assumption check for the poster.
 [Poster sensitivity table](../results/poster_length_sensitivity.csv)
 
-The final poster PDF and full report are pending public release. The figures
-above use the released tables. The preliminary data and paired comparisons
-are available in the repository.
+The [research report](../report/sox17fnv-report.md) is available in Markdown
+and as a [PDF](../report/sox17fnv-report.pdf). The Research Day poster PDF is
+pending public release.

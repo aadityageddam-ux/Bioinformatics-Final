@@ -7,6 +7,8 @@ Hu *et al.* (2023), *Nucleic Acids Research* **51**, 8934–8956
 PUBH 3201, Introduction to Bioinformatics, George Washington University, Fall 2026.
 Aaditya Geddam.
 
+Read the [research report](report/sox17fnv-report.md) or [download the PDF](report/sox17fnv-report.pdf).
+
 ## The question
 
 Forcing OCT4, SOX2, KLF4 and MYC into an adult cell reprograms it. SOX2 is the
@@ -172,7 +174,8 @@ tests/
 | 3 | Normalization and matched comparisons | done |
 | 4 | Retained tail length versus colony yield | done for the mapped panel |
 | 5 | Secondary sequence properties | pending |
-| 6 | Final report and poster | pending public release |
+| 6 | Research report | published in Markdown and PDF |
+| 7 | Research Day poster | pending public release |
 
 ## Generative AI
 
