@@ -29,7 +29,7 @@ The reference tail was defined as positions 139–419 of mouse SOX17 (RefSeq NP_
 
 ## Poster analysis and limitations
 
-The course poster’s 14-construct correlation (ρ = 0.777) can be reproduced by assigning ΔTA a retained tail length of 275 residues. The published primers did not establish a unique in-frame ΔTA junction in this workflow, so the main analysis omits it. With 275 residues assumed for ΔTA, varying the unresolved ΔC3* length from 229 to 254 residues gives ρ = 0.770–0.774. [Boundary evidence](../results/tail_boundaries.csv) · [Poster sensitivity table](../results/poster_length_sensitivity.csv)
+The [published poster](../poster/sox17fnv-research-day-poster.pdf) uses the main 13-construct analysis. An earlier draft’s 14-construct correlation (ρ = 0.777) can be reproduced by assigning ΔTA a retained tail length of 275 residues. The published primers did not establish a unique in-frame ΔTA junction in this workflow, so the main analysis omits it. With 275 residues assumed for ΔTA, varying the unresolved ΔC3* length from 229 to 254 residues gives ρ = 0.770–0.774. [Boundary evidence](../results/tail_boundaries.csv) · [Poster sensitivity table](../results/poster_length_sensitivity.csv)
 
 Each construct was measured in one to eleven biological experiments. Many constructs share deleted regions and were compared to the same controls. The design supports descriptive comparisons, and the ΔC1/ΔC2 pattern comes from only two shared experiments. The outcome is colony formation in mouse embryonic fibroblasts. Rejuvenation, long-term cell function, and a specific molecular mechanism would require separate measurements.
 

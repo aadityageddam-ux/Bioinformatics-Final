@@ -37,20 +37,21 @@ Use the [one-command workflow](../README.md#reproducing-this) from the
 repository root to regenerate the tables and all figure exports. The same
 workflow runs through `make reproduce` when GNU Make is available.
 
-## Course poster comparison
+## Earlier poster sensitivity analysis
 
-The course poster reports Spearman ρ = 0.777 for 14 intact-N-terminus constructs.
-Its working table assigns ΔTA a retained length of 275 residues, based on a
+The [published poster](../poster/sox17fnv-research-day-poster.pdf) reports
+Spearman ρ = 0.779 for the 13 constructs in the main analysis. An earlier
+draft reported ρ = 0.777 for 14 constructs and assigned ΔTA a retained length
+of 275 residues, based on a
 proposed deletion at positions 367–372. The available Table S1 primers did
 not establish a unique in-frame ΔTA junction on the mouse reference in the
 released workflow. The boundary inventory therefore leaves ΔTA unresolved.
 
-Using the course poster's 275-residue assumption reproduces ρ = 0.777. With that
-assumption held fixed and ΔC3* assigned each integer length between the mapped
-ΔTAD and ΔC3 lengths, 229–254 residues, the correlations range from 0.770 to
-0.774. These values are an assumption check for the poster.
+Using the earlier draft's 275-residue assumption reproduces ρ = 0.777. With
+that assumption held fixed and ΔC3* assigned each integer length between the
+mapped ΔTAD and ΔC3 lengths, 229–254 residues, the correlations range from
+0.770 to 0.774. These values document the earlier sensitivity analysis.
 [Poster sensitivity table](../results/poster_length_sensitivity.csv)
 
 The [research report](../report/sox17fnv-report.md) is available in Markdown
-and as a [PDF](../report/sox17fnv-report.pdf). The Research Day poster PDF is
-pending public release.
+and as a [PDF](../report/sox17fnv-report.pdf).

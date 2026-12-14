@@ -7,7 +7,9 @@ Hu *et al.* (2023), *Nucleic Acids Research* **51**, 8934–8956
 PUBH 3201, Introduction to Bioinformatics, George Washington University, Fall 2026.
 Aaditya Geddam.
 
-Read the [research report](report/sox17fnv-report.md) or [download the PDF](report/sox17fnv-report.pdf).
+Read the [research report](report/sox17fnv-report.md), download the
+[report PDF](report/sox17fnv-report.pdf), or view the
+[Research Day poster](poster/sox17fnv-research-day-poster.pdf).
 
 ## The question
 
@@ -148,8 +150,8 @@ experiment because the direction and size of the differences vary.
 
 The five secondary sequence-property analyses and full plasmid sequence
 verification remain pending. The [researcher notes](docs/methods-and-results.md)
-explain the figure inputs, reproduce the course-poster calculation as a
-sensitivity analysis, and record the remaining poster and report work.
+explain the figure inputs and reproduce an earlier 14-construct poster
+calculation as a sensitivity analysis.
 
 ## Layout
 
@@ -175,7 +177,7 @@ tests/
 | 4 | Retained tail length versus colony yield | done for the mapped panel |
 | 5 | Secondary sequence properties | pending |
 | 6 | Research report | published in Markdown and PDF |
-| 7 | Research Day poster | pending public release |
+| 7 | Research Day poster | published with the 13-construct analysis |
 
 ## Generative AI
 
