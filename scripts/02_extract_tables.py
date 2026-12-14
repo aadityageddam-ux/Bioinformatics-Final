@@ -14,18 +14,17 @@ from __future__ import annotations
 import sys
 
 from sox17 import tables
-from sox17.paths import DATA_DERIVED, DATA_RAW, RESULTS, ensure_dirs, load_config
+from sox17.paths import DATA_DERIVED, RESULTS, SUPPLEMENT, ensure_dirs, load_config
 
 
 def main() -> int:
     ensure_dirs()
     cfg = load_config()
-    archive = DATA_RAW / f"{cfg['sources']['hu2023_pmcid']}_supplementary.zip"
-    if not archive.exists():
-        print(f"missing {archive}; run scripts/01_fetch_raw.py first", file=sys.stderr)
+    if not SUPPLEMENT.is_file():
+        print(f"Missing {SUPPLEMENT}; run scripts/01_fetch_raw.py first.", file=sys.stderr)
         return 1
 
-    wb = tables.open_workbook(archive)
+    wb = tables.open_workbook(SUPPLEMENT)
 
     s1 = tables.extract_s1(wb)
     s1_path = DATA_DERIVED / "s1_primers.csv"

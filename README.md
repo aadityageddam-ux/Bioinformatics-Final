@@ -54,10 +54,26 @@ make reproduce
 extracts the published tables, and runs the test suite. No manual downloads and
 no hand edits at any step.
 
-Raw data are deliberately **not** committed. `data/raw/MANIFEST.tsv` records the
-SHA-256 digest, byte count, source URL and retrieval time of every file, so
-anyone who re-runs the fetch can prove byte-for-byte that they obtained the same
-inputs.
+Use CPython 3.13, uv, GNU Make, and an internet connection to the public
+data sources on the first run. If uv cannot validate the package registry on
+Windows, try setting `UV_NATIVE_TLS=true` to use the system trust store.
+Without Make, run:
+
+```bash
+uv run --locked --extra dev --python 3.13 python scripts/01_fetch_raw.py
+uv run --locked --extra dev --python 3.13 python scripts/02_extract_tables.py
+uv run --locked --extra dev --python 3.13 python -m pytest -q
+```
+
+The checked-in `data/raw/MANIFEST.tsv` records the original SHA-256 digests,
+file sizes, source URLs, and retrieval times. Your download writes a separate,
+untracked `data/raw/MANIFEST.local.tsv`. The downloader verifies cached files
+against the local manifest and reports any hash differences in the reference
+records. A different hash warrants checking the affected input before relying
+on results. The original manifest points to the Europe PMC wrapper archive.
+The workflow now downloads the versioned publisher ZIP from the PubMed
+Central Open Access bucket and checks its SHA-256 against the value in
+`config/analysis.yaml`. The extraction tests require the supplement archive.
 
 ## Data sources
 
@@ -66,8 +82,8 @@ inputs.
 | Mouse *Sox17* mRNA and protein | NCBI RefSeq | `NM_011441.6` / `NP_035571.1` (419 aa) |
 | Mouse *Sox2* mRNA and protein | NCBI RefSeq | `NM_011443.4` / `NP_035573.3` (319 aa) |
 | Curated domain boundaries | UniProt | `Q61473`, `P48432` |
-| Cloning primers (Table S1) | Europe PMC supplement | `PMC10516664` |
-| Raw colony counts (Table S6) | Europe PMC supplement | `PMC10516664` |
+| Cloning primers (Table S1) | PubMed Central publisher supplement | `PMC10516664.1` |
+| Raw colony counts (Table S6) | PubMed Central publisher supplement | `PMC10516664.1` |
 
 Table S6 holds 543 colony counts across 38 construct labels, annotated by
 technical replicate, biological replicate, species, delivery system and

@@ -19,7 +19,9 @@ DATA_DERIVED = ROOT / "data" / "derived"
 FIGURES = ROOT / "figures"
 RESULTS = ROOT / "results"
 
+SUPPLEMENT = DATA_RAW / "gkad597_supplemental_files.zip"
 MANIFEST = DATA_RAW / "MANIFEST.tsv"
+LOCAL_MANIFEST = DATA_RAW / "MANIFEST.local.tsv"
 
 
 def load_config(path: Path | None = None) -> dict[str, Any]:

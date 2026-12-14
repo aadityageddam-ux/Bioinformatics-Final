@@ -1,27 +1,27 @@
 """Retrieve every raw input from its public source, and record what was got.
 
-Nothing in this project is downloaded by hand. Each file is fetched here, its
-SHA-256 digest and byte count are written to data/raw/MANIFEST.tsv, and every
-later step reads from data/raw/ only. That manifest is committed, so anyone can
-re-run the fetch and prove byte-for-byte that they obtained the same inputs,
-even though the data files themselves are not in the repository.
+The checked-in manifest records the original inputs. Each fresh retrieval
+gets its own local manifest so researchers can compare upstream files against
+the original record and the workflow can verify its cached files.
 
 Sources
     NCBI E-utilities   reference mRNA and protein (RefSeq)
     UniProt REST       curated domain boundaries, in flat-file format
-    Europe PMC         supplementary archive for Hu et al. (2023)
+    PubMed Central     versioned publisher supplement for Hu et al. (2023)
 """
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import requests
 
-from .paths import DATA_RAW, MANIFEST, ensure_dirs
+from .paths import DATA_RAW, LOCAL_MANIFEST, SUPPLEMENT
 
 # NCBI asks automated clients to identify the tool making the request. No
 # contact address is sent: it is not needed for this volume of requests and
@@ -30,10 +30,6 @@ NCBI_TOOL = "sox17-tail-analysis"
 
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 UNIPROT = "https://rest.uniprot.org/uniprotkb/{acc}.txt"
-EUROPEPMC_SUPP = (
-    "https://www.ebi.ac.uk/europepmc/webservices/rest/{pmcid}/supplementaryFiles"
-)
-
 TIMEOUT = 120
 MANIFEST_HEADER = ["filename", "sha256", "bytes", "source_url", "retrieved_utc"]
 
@@ -58,14 +54,29 @@ def _record(filename: str, path: Path, url: str, rows: list[list[str]]) -> None:
     )
 
 
-def _download(url: str, dest: Path, params: dict | None = None) -> str:
+def _download(
+    url: str,
+    dest: Path,
+    params: dict | None = None,
+    *,
+    expected_sha256: str | None = None,
+) -> str:
     """GET url into dest. Returns the fully resolved URL that was used."""
-    resp = requests.get(url, params=params, timeout=TIMEOUT, stream=True)
-    resp.raise_for_status()
-    with open(dest, "wb") as fh:
-        for chunk in resp.iter_content(1 << 16):
-            fh.write(chunk)
-    return resp.url
+    temporary = None
+    try:
+        with requests.get(url, params=params, timeout=TIMEOUT, stream=True) as response:
+            response.raise_for_status()
+            with NamedTemporaryFile(dir=dest.parent, delete=False) as handle:
+                temporary = Path(handle.name)
+                for chunk in response.iter_content(1 << 16):
+                    handle.write(chunk)
+            if expected_sha256 is not None and sha256_of(temporary) != expected_sha256:
+                raise ValueError(f"SHA-256 mismatch for {dest.name}")
+            temporary.replace(dest)
+            return response.url
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def fetch_refseq(accession: str, rows: list[list[str]]) -> Path:
@@ -103,16 +114,33 @@ def fetch_uniprot(accession: str, rows: list[list[str]]) -> Path:
     return dest
 
 
-def fetch_supplementary(pmcid: str, rows: list[list[str]]) -> Path:
-    """Fetch the supplementary archive for an open-access article."""
-    dest = DATA_RAW / f"{pmcid}_supplementary.zip"
-    url = _download(EUROPEPMC_SUPP.format(pmcid=pmcid), dest)
-    _record(dest.name, dest, url, rows)
-    return dest
+def fetch_supplementary(url: str, expected_sha256: str, rows: list[list[str]]) -> Path:
+    """Fetch and verify the publisher's versioned supplement archive."""
+    url = _download(url, SUPPLEMENT, expected_sha256=expected_sha256)
+    _record(SUPPLEMENT.name, SUPPLEMENT, url, rows)
+    return SUPPLEMENT
+
+
+def read_manifest(path: Path) -> dict[str, dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        return {row["filename"]: row for row in csv.DictReader(handle, delimiter="\t")}
+
+
+def cache_matches(files: set[str], raw_dir: Path, manifest: Path) -> bool:
+    if not manifest.is_file():
+        return False
+    try:
+        rows = read_manifest(manifest)
+        return rows.keys() == files and all(
+            (raw_dir / name).stat().st_size == int(row["bytes"])
+            and sha256_of(raw_dir / name) == row["sha256"]
+            for name, row in rows.items()
+        )
+    except (FileNotFoundError, KeyError, ValueError):
+        return False
 
 
 def write_manifest(rows: list[list[str]]) -> None:
-    ensure_dirs()
     lines = ["\t".join(MANIFEST_HEADER)]
-    lines += ["\t".join(r) for r in sorted(rows)]
-    MANIFEST.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines += ["\t".join(row) for row in sorted(rows)]
+    LOCAL_MANIFEST.write_text("\n".join(lines) + "\n", encoding="utf-8")

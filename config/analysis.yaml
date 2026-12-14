@@ -1,9 +1,8 @@
 # Pre-specified analysis parameters.
 #
-# Everything in this file is fixed BEFORE any outcome is examined. The six
-# properties in particular are frozen: adding a seventh after seeing the data
-# would turn this study into a fishing expedition. If a parameter changes, the
-# change is recorded in the git history with a reason, not edited silently.
+# The analysis parameters were recorded before looking at outcomes. Source
+# metadata can be updated when download locations change. Record changes to
+# analysis parameters with their reason in the Git history.
 #
 # Frozen: 2026-11-12
 
@@ -13,6 +12,8 @@ sources:
   sox17_uniprot:     Q61473          # SOX17_MOUSE, curated domain boundaries
   sox2_uniprot:      P48432          # SOX2_MOUSE
   hu2023_pmcid:      PMC10516664     # Hu et al. 2023, Nucleic Acids Res 51:8934-8956
+  hu2023_supplement_url: https://pmc-oa-opendata.s3.amazonaws.com/PMC10516664.1/gkad597_supplemental_files.zip
+  hu2023_supplement_sha256: f23573e1db0bf3544c44f0e7636d4c8cdac0fd1ef5a062a89b1b63638e9583ee
   hu2023_doi:        10.1093/nar/gkad597
 
 expected:

@@ -10,19 +10,15 @@ import pandas as pd
 import pytest
 
 from sox17 import tables
-from sox17.paths import DATA_DERIVED, DATA_RAW, load_config
+from sox17.paths import SUPPLEMENT, load_config
 
 CFG = load_config()
-ARCHIVE = DATA_RAW / f"{CFG['sources']['hu2023_pmcid']}_supplementary.zip"
-
-pytestmark = pytest.mark.skipif(
-    not ARCHIVE.exists(), reason="raw data not fetched; run `make data`"
-)
-
 
 @pytest.fixture(scope="module")
 def workbook():
-    return tables.open_workbook(ARCHIVE)
+    if not SUPPLEMENT.is_file():
+        pytest.fail("Supplement archive is missing. Run `make data` before pytest.")
+    return tables.open_workbook(SUPPLEMENT)
 
 
 def test_s6_has_the_published_number_of_rows(workbook):

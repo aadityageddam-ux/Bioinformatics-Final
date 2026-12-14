@@ -1,7 +1,6 @@
 """Turn the published Excel supplement into tidy CSV.
 
-The supplement arrives as a zip inside a zip, and the workbook inside is laid
-out for a human reader rather than a program: Table S1 is a stack of titled
+The workbook in the supplement archive is laid out for a human reader: Table S1 is a stack of titled
 blocks with repeated header rows, and every sheet starts with a title line
 above the real header. Nothing downstream should have to know that, so this
 module is the single place where the published layout is understood, and
@@ -20,7 +19,7 @@ from pathlib import Path
 import openpyxl
 import pandas as pd
 
-# The outer archive from Europe PMC holds figures plus one inner archive.
+# Older Europe PMC downloads package the publisher's archive inside another ZIP.
 INNER_ZIP_SUFFIX = "_supplemental_files.zip"
 WORKBOOK_SUFFIX = ".xlsx"
 
@@ -43,18 +42,21 @@ DNA = re.compile(r"^[ACGTacgt]+$")
 
 
 def open_workbook(archive: Path) -> openpyxl.Workbook:
-    """Return the supplementary workbook from the nested archive, read-only."""
-    outer = zipfile.ZipFile(archive)
-    inner_name = next(
-        n for n in outer.namelist() if n.endswith(INNER_ZIP_SUFFIX)
-    )
-    inner = zipfile.ZipFile(io.BytesIO(outer.read(inner_name)))
-    book_name = next(
-        n for n in inner.namelist() if n.endswith(WORKBOOK_SUFFIX)
-    )
-    return openpyxl.load_workbook(
-        io.BytesIO(inner.read(book_name)), read_only=True, data_only=True
-    )
+    """Return the supplementary workbook from either archive format."""
+    with zipfile.ZipFile(archive) as bundle:
+        book_name = next((name for name in bundle.namelist() if name.endswith(WORKBOOK_SUFFIX)), None)
+        if book_name is not None:
+            workbook = bundle.read(book_name)
+        else:
+            inner_name = next((name for name in bundle.namelist() if name.endswith(INNER_ZIP_SUFFIX)), None)
+            if inner_name is None:
+                raise ValueError(f"No workbook or publisher archive found in {archive}")
+            with zipfile.ZipFile(io.BytesIO(bundle.read(inner_name))) as inner:
+                book_name = next((name for name in inner.namelist() if name.endswith(WORKBOOK_SUFFIX)), None)
+                if book_name is None:
+                    raise ValueError(f"No workbook found in {inner_name}")
+                workbook = inner.read(book_name)
+    return openpyxl.load_workbook(io.BytesIO(workbook), read_only=True, data_only=True)
 
 
 def _clean(value: object) -> str:

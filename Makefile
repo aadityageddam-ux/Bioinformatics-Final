@@ -1,30 +1,23 @@
-# Reproduce the whole study:  make reproduce
-#
-# Each target depends on the one before it, so `make` alone brings everything
-# up to date and skips work that is already done.
-
-PY := uv run python
+.DEFAULT_GOAL := reproduce
+PYTHON_VERSION ?= 3.13
+PY := uv run --locked --extra dev --python $(PYTHON_VERSION) python
 
 .PHONY: setup data tables test clean reproduce
 
-setup:            ## install the pinned environment
-	uv sync --extra dev
+setup:
+	uv sync --locked --extra dev --python $(PYTHON_VERSION)
 
-data: data/raw/MANIFEST.tsv   ## download every raw input
-
-data/raw/MANIFEST.tsv: config/analysis.yaml src/sox17/fetch.py scripts/01_fetch_raw.py
+data:
 	$(PY) scripts/01_fetch_raw.py
 
-tables: data/derived/s1_primers.csv data/derived/s6_colony_counts.csv  ## extract S1 and S6
-
-data/derived/s1_primers.csv data/derived/s6_colony_counts.csv: data/raw/MANIFEST.tsv src/sox17/tables.py scripts/02_extract_tables.py
+tables: data
 	$(PY) scripts/02_extract_tables.py
 
-test:             ## run the test suite
-	uv run pytest -q
+test: data
+	$(PY) -m pytest -q
 
-reproduce: setup data tables test
+reproduce: tables test
 
-clean:            ## remove everything that can be regenerated
+clean:
 	rm -rf data/derived/* figures/* results/*
 	@touch data/derived/.gitkeep
