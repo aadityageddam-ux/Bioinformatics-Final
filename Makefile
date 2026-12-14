@@ -1,11 +1,11 @@
 .DEFAULT_GOAL := reproduce
 PYTHON_VERSION ?= 3.13
-PY := uv run --locked --extra dev --python $(PYTHON_VERSION) python
+PY := uv run --locked --extra dev --no-managed-python --python $(PYTHON_VERSION) python
 
 .PHONY: setup data tables analysis tail test clean reproduce
 
 setup:
-	uv sync --locked --extra dev --python $(PYTHON_VERSION)
+	uv sync --locked --extra dev --no-managed-python --python $(PYTHON_VERSION)
 
 data:
 	$(PY) scripts/01_fetch_raw.py
@@ -22,7 +22,8 @@ tail: analysis
 test: data
 	$(PY) -m pytest -q
 
-reproduce: tail test
+reproduce:
+	$(PY) scripts/reproduce.py
 
 clean:
 	rm -rf data/derived/* figures/* results/*

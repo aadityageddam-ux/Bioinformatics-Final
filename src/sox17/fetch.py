@@ -14,12 +14,13 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import ssl
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-
-import requests
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 from .paths import DATA_RAW, LOCAL_MANIFEST, SUPPLEMENT
 
@@ -57,23 +58,27 @@ def _record(filename: str, path: Path, url: str, rows: list[list[str]]) -> None:
 def _download(
     url: str,
     dest: Path,
-    params: dict | None = None,
+    params: dict[str, str] | None = None,
     *,
     expected_sha256: str | None = None,
 ) -> str:
-    """GET url into dest. Returns the fully resolved URL that was used."""
+    """Download to a temporary file using the operating system's trusted CAs."""
+    if params:
+        url = f"{url}?{urlencode(params)}"
     temporary = None
     try:
-        with requests.get(url, params=params, timeout=TIMEOUT, stream=True) as response:
-            response.raise_for_status()
+        with urlopen(url, timeout=TIMEOUT, context=ssl.create_default_context()) as response:
             with NamedTemporaryFile(dir=dest.parent, delete=False) as handle:
                 temporary = Path(handle.name)
-                for chunk in response.iter_content(1 << 16):
+                for chunk in iter(lambda: response.read(1 << 16), b""):
                     handle.write(chunk)
+            length = response.headers.get("Content-Length")
+            if length is not None and temporary.stat().st_size != int(length):
+                raise OSError(f"Incomplete download of {dest.name}")
             if expected_sha256 is not None and sha256_of(temporary) != expected_sha256:
                 raise ValueError(f"SHA-256 mismatch for {dest.name}")
             temporary.replace(dest)
-            return response.url
+            return response.geturl()
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)

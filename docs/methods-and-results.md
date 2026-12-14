@@ -33,9 +33,9 @@ higher and lower yields across their shared experiments.
 | [ΔC1 versus ΔC2 (PDF)](../figures/delta_c1_vs_delta_c2.pdf) | [Matched ΔC1 and ΔC2 results](../results/delta_c1_vs_delta_c2.csv) | Each row contributes one pair of bars for the two 36-residue deletions. The figure shows both experiments that measured both variants. |
 | [N-terminal comparisons (PDF)](../figures/n_terminal_comparisons.pdf) | [Matched N-terminal results](../results/n_terminal_comparisons.csv) | Each line connects two constructs with the same tail measured in one experiment. Open markers show an intact N-terminus and filled markers show its deletion. |
 
-Run `make reproduce` from the repository root to regenerate the tables and
-figure exports. See the [README](../README.md#reproducing-this) for Windows
-commands without Make.
+Use the [one-command workflow](../README.md#reproducing-this) from the
+repository root to regenerate the tables and all figure exports. The same
+workflow runs through `make reproduce` when GNU Make is available.
 
 ## Course poster comparison
 
