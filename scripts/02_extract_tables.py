@@ -28,7 +28,7 @@ def main() -> int:
 
     s1 = tables.extract_s1(wb)
     s1_path = DATA_DERIVED / "s1_primers.csv"
-    s1.to_csv(s1_path, index=False)
+    s1.to_csv(s1_path, index=False, lineterminator="\n")
     print(f"S1  {len(s1):>4} primer sequences  -> {s1_path}")
     for section, n in s1.groupby("section").size().items():
         print(f"      {n:>4}  {section}")
@@ -36,7 +36,7 @@ def main() -> int:
     skipped = s1.attrs.get("skipped")
     if skipped is not None and len(skipped):
         skipped_path = RESULTS / "s1_skipped_rows.tsv"
-        skipped.to_csv(skipped_path, sep="\t", index=False)
+        skipped.to_csv(skipped_path, sep="\t", index=False, lineterminator="\n")
         print(f"      {len(skipped):>4}  rows carried no plain DNA -> {skipped_path}")
 
     s6 = tables.extract_s6(wb)
@@ -48,7 +48,7 @@ def main() -> int:
         )
         return 1
     s6_path = DATA_DERIVED / "s6_colony_counts.csv"
-    s6.to_csv(s6_path, index=False)
+    s6.to_csv(s6_path, index=False, lineterminator="\n")
     print(f"\nS6  {len(s6):>4} colony counts     -> {s6_path}")
     print(f"      {s6['variant'].nunique():>4} distinct construct labels")
     print(f"      {s6['biological_replicate'].nunique():>4} biological replicates")

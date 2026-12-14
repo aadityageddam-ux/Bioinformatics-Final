@@ -9,7 +9,8 @@ from __future__ import annotations
 import pytest
 
 from sox17 import colony_yield, tables
-from sox17.paths import SUPPLEMENT, load_config
+from sox17.paths import DATA_RAW, SUPPLEMENT, load_config
+from sox17.tail_boundaries import read_reference_cds, recover_boundaries
 
 CFG = load_config()
 
@@ -77,3 +78,20 @@ def test_matches_published_colony_counts_and_preliminary_comparison(workbook):
     assert matched["biological_replicate"].tolist() == [9, 10]
     assert matched["delta_c1_yield_percent"].tolist() == pytest.approx([100 * 782 / 704, 100])
     assert matched["delta_c2_yield_percent"].tolist() == pytest.approx([100 * 180 / 704, 100 * 96 / 740])
+
+
+def test_primer_boundaries_and_mini_sox_length(workbook):
+    sources = CFG["sources"]
+    cds = read_reference_cds(
+        DATA_RAW / f"{sources['sox17_refseq_mrna']}.gb",
+        DATA_RAW / f"{sources['sox17_uniprot']}.txt",
+        CFG["tail_reference"]["protein_id"],
+    )
+    boundaries = recover_boundaries(cds, tables.extract_s1(workbook), 139).set_index("variant")
+    assert boundaries.loc["SOX17FNV_ΔC1", "deleted_reference_residues"] == "322-357"
+    assert boundaries.loc["SOX17FNV_ΔC2", "deleted_reference_residues"] == "358-393"
+    assert boundaries.loc["SOX17FNV_ΔC3", "deleted_reference_residues"] == "394-419"
+    assert boundaries.loc["SOX17FNV_ΔC1", "retained_tail_length_aa"] == 245
+    assert boundaries.loc["miniSOX", "retained_protein_length_aa"] == 293
+    assert boundaries.loc["miniSOX", "retained_tail_length_aa"] == 219
+    assert boundaries["retained_tail_length_aa"].isna().sum() == 2

@@ -21,21 +21,10 @@ What they did not establish is **how** the tail works. Two possibilities.
   does not matter much which ones.
 - **Sequence.** Some region does something its length alone cannot explain.
 
-The published colony counts support a within-experiment comparison of
-constructs that removed different regions. The released analysis reproduces
-that preliminary comparison. The full-panel relationship between retained
-tail length and colony yield, and five secondary sequence-property checks,
-are planned follow-up analyses.
-
-## Why the primers matter
-
-The paper never prints residue numbers for its deletion constructs. The only
-published record of where each construct begins and ends is the set of cloning
-primers in Supplementary Table S1. So the first real piece of work is recovering
-those boundaries from the primer sequences, cross-checking them against UniProt
-annotation that was not used to derive them, and publishing the result as an
-auditable table. That table does not exist anywhere in the source paper, and
-every downstream number depends on it being right.
+The published colony counts support within-experiment comparisons among
+constructs that removed different regions. The analysis also compares
+retained tail length with colony yield across the constructs whose lengths
+could be assigned from the published evidence.
 
 ## Reproducing this
 
@@ -47,7 +36,7 @@ make reproduce
 
 `make reproduce` installs the pinned environment with
 [uv](https://docs.astral.sh/uv/), downloads every input from its public source,
-extracts the published tables, generates the colony-yield outputs below, and
+extracts the published tables, generates the analysis outputs and figure, and
 runs the test suite.
 
 Use CPython 3.13, uv, GNU Make, and an internet connection to the public
@@ -59,6 +48,7 @@ Without Make, run:
 uv run --locked --extra dev --python 3.13 python scripts/01_fetch_raw.py
 uv run --locked --extra dev --python 3.13 python scripts/02_extract_tables.py
 uv run --locked --extra dev --python 3.13 python scripts/03_analyze_colony_yield.py
+uv run --locked --extra dev --python 3.13 python scripts/04_analyze_tail_length.py
 uv run --locked --extra dev --python 3.13 python -m pytest -q
 ```
 
@@ -111,6 +101,50 @@ The matched comparison includes only experiments that measured both ΔC1 and ΔC
 The two matched experiments reproduce the preliminary comparison. The number
 of experiments supports a descriptive comparison of these variants.
 
+## Retained-tail-length analysis
+
+The [boundary inventory](results/tail_boundaries.csv) gives one-based,
+inclusive coordinates in the mouse reference protein. The code translates
+the RefSeq CDS and checks it against the annotated RefSeq protein and UniProt
+Q61473. It counts residues 139–419 as the reference tail, using residue 138 as
+the end of the NCBI HMG-box annotation. Published primers in Table S1 give
+direct evidence for unique codon-aligned junctions and new starts or stops.
+For combined deletions and add-backs, Figure 6C specifies the component regions
+and the code combines their mapped intervals. These rows are labeled as
+inferred from the schematic.
+
+ΔC1 removes 322–357 and ΔC2 removes 358–393, leaving 245 tail residues in each
+construct. ΔC3 removes 394–419. Under the reference-tail definition, ΔC retains
+residues 139–149 and has 11 tail residues. The inferred full length of miniSOX
+is 293 residues, consistent with Figure 6D. ΔTA and ΔC3* have measured colony
+yields and unresolved exact boundaries, so the plot shows their yields in a
+separate panel. Small points show individual biological experiments, larger
+markers show construct means, and the horizontal line marks the full-length
+control at 100%.
+
+Each construct contributes one mean across its measured biological
+experiments. Spearman's ρ was 0.779 across 13 constructs with assigned lengths
+and intact N-termini, including full-length SOX17FNV. It was 0.771 after
+removing the full-length normalization control and 0.829 across the seven
+primer-mapped deletions with intact N-termini. The construct means can use
+different subsets of experiments, with one to eleven observations per
+construct. The variants share deleted regions and controls. These are descriptive associations. The matched ΔC1/ΔC2 results
+show that constructs of the same length can give substantially different
+colony yields.
+
+The N-terminal analysis compares ΔN with full-length SOX17FNV in their five
+shared experiments and miniSOX with ΔC1ΔC3 in their three shared experiments.
+Each pair retains the same tail. These comparisons are reported per
+experiment because the direction and size of the differences vary.
+
+- [Retained length versus colony yield figure](figures/tail_length_vs_colony_yield.svg)
+- [Construct summary with experiment IDs](results/tail_length_panel.csv)
+- [Rank correlations and sensitivity analyses](results/tail_length_correlations.csv)
+- [N-terminal matched comparisons](results/n_terminal_comparisons.csv)
+
+The five secondary sequence-property analyses and full plasmid sequence
+verification remain pending.
+
 ## Layout
 
 ```
@@ -119,8 +153,8 @@ src/sox17/             the library; every step lives here
 scripts/               numbered entry points, run in order
 data/raw/              fetched, never edited, never committed
 data/derived/          generated
-results/               generated colony-yield tables
-figures/
+results/               generated analysis and colony-yield tables
+figures/               generated analysis figures
 tests/
 ```
 
@@ -129,12 +163,12 @@ tests/
 | Phase | What | State |
 |---|---|---|
 | 0 | Data acquisition, tidy tables | done |
-| 1 | Primer to residue boundary recovery, UniProt validation | next |
-| 2 | Construct reconstruction, alignment check | |
-| 3 | Normalisation and matched ΔC1/ΔC2 comparison | done |
-| 4 | The six properties, collinearity matrix | |
-| 5 | Correlations, partials, bootstrap, region residuals | |
-| 6 | Figures and poster | |
+| 1 | Reference tail and deletion boundaries | 15 of 17 lengths assigned |
+| 2 | Full plasmid sequence verification | pending |
+| 3 | Normalization and matched comparisons | done |
+| 4 | Retained tail length versus colony yield | done for the mapped panel |
+| 5 | Secondary sequence properties | pending |
+| 6 | Final report and poster | pending |
 
 ## Generative AI
 

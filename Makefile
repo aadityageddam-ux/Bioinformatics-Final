@@ -2,7 +2,7 @@
 PYTHON_VERSION ?= 3.13
 PY := uv run --locked --extra dev --python $(PYTHON_VERSION) python
 
-.PHONY: setup data tables analysis test clean reproduce
+.PHONY: setup data tables analysis tail test clean reproduce
 
 setup:
 	uv sync --locked --extra dev --python $(PYTHON_VERSION)
@@ -16,10 +16,13 @@ tables: data
 analysis: tables
 	$(PY) scripts/03_analyze_colony_yield.py
 
+tail: analysis
+	$(PY) scripts/04_analyze_tail_length.py
+
 test: data
 	$(PY) -m pytest -q
 
-reproduce: analysis test
+reproduce: tail test
 
 clean:
 	rm -rf data/derived/* figures/* results/*

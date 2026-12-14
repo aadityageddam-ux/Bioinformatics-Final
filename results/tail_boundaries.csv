@@ -1,0 +1,18 @@
+variant,deleted_reference_residues,retained_tail_length_aa,retained_protein_length_aa,n_terminus_deleted,boundary_evidence,source_note
+SOX17FNV,,281,419,False,full_length_reference,The full-length control has no deletion.
+SOX17FNV_ΔC,150-419,11,149,False,primer_mapped,mSox17-ΔC-R
+SOX17FNV_ΔC+C2,150-357; 394-419,47,185,False,inferred_from_schematic,Figure 6C shows C2 added to ΔC.
+SOX17FNV_ΔC+C2+C3,150-357,73,211,False,inferred_from_schematic,Figure 6C shows C2 and C3 added to ΔC.
+SOX17FNV_ΔCentral*,150-330,100,238,False,primer_mapped,mSox17-Δcentral*-F and -R
+SOX17FNV_ΔCentral,150-237,193,331,False,primer_mapped,mSox17-Δcentral-F and -R
+SOX17FNV_ΔC1ΔC2ΔC3,322-357; 358-393; 394-419,183,321,False,inferred_from_schematic,Figure 6C shows the three mapped deletions combined.
+SOX17FNV_ΔN,1-64,281,355,True,primer_mapped,mSox17-ΔN-AgeI-F places a new start at reference position 65.
+miniSOX,1-64; 322-357; 394-419,219,293,True,inferred_from_schematic,The article defines miniSOX as ΔNΔC1ΔC3 and Figure 6D reports 293 aa.
+SOX17FNV_ΔC1ΔC3,322-357; 394-419,219,357,False,inferred_from_schematic,Figure 6C shows the two mapped deletions combined.
+SOX17FNV_ΔC1ΔC2,322-357; 358-393,209,347,False,inferred_from_schematic,Figure 6C shows the two mapped deletions combined.
+SOX17FNV_ΔC1,322-357,245,383,False,primer_mapped,mSox17-ΔC1-F and -R
+SOX17FNV_ΔTA,,,,False,unresolved,The S1 ΔTA primers did not give a unique in-frame junction on the mouse reference.
+SOX17FNV_ΔC2,358-393,245,383,False,primer_mapped,mSox17-ΔC2-F and -R
+SOX17FNV_ΔC3,394-419,255,393,False,primer_mapped,mSox17-ΔC3-SalI-R
+SOX17FNV_ΔC3*,,,,False,unresolved,S1 lists the plasmid but no corresponding stop primer was identified.
+SOX17FNV_ΔTAD,367-419,228,366,False,primer_mapped,mSox17-TAD-R

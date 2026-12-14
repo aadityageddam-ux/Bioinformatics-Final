@@ -1,0 +1,4 @@
+analysis,n_constructs,spearman_rho
+mapped_n_terminus_intact,13,0.77854269
+without_full_length_control,12,0.77057912
+primer_mapped_only,7,0.82886247
