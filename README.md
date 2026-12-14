@@ -21,15 +21,11 @@ What they did not establish is **how** the tail works. Two possibilities.
   does not matter much which ones.
 - **Sequence.** Some region does something its length alone cannot explain.
 
-The authors propose electrical charge as the mechanism, note that SOX2 sits
-near +13 while SOX17 variants sit near −8, and list testing that correlation as
-unfinished work. They published the raw colony counts and the cloning primers
-needed to do it. This project does it.
-
-Six properties of the retained tail are tested against normalised
-reprogramming efficiency. **Retained length is the null model**; the other five
-have to beat it. All six were fixed in `config/analysis.yaml` before any
-outcome was examined.
+The published colony counts support a within-experiment comparison of
+constructs that removed different regions. The released analysis reproduces
+that preliminary comparison. The full-panel relationship between retained
+tail length and colony yield, and five secondary sequence-property checks,
+are planned follow-up analyses.
 
 ## Why the primers matter
 
@@ -51,8 +47,8 @@ make reproduce
 
 `make reproduce` installs the pinned environment with
 [uv](https://docs.astral.sh/uv/), downloads every input from its public source,
-extracts the published tables, and runs the test suite. No manual downloads and
-no hand edits at any step.
+extracts the published tables, generates the colony-yield outputs below, and
+runs the test suite.
 
 Use CPython 3.13, uv, GNU Make, and an internet connection to the public
 data sources on the first run. If uv cannot validate the package registry on
@@ -62,6 +58,7 @@ Without Make, run:
 ```bash
 uv run --locked --extra dev --python 3.13 python scripts/01_fetch_raw.py
 uv run --locked --extra dev --python 3.13 python scripts/02_extract_tables.py
+uv run --locked --extra dev --python 3.13 python scripts/03_analyze_colony_yield.py
 uv run --locked --extra dev --python 3.13 python -m pytest -q
 ```
 
@@ -89,15 +86,40 @@ Table S6 holds 543 colony counts across 38 construct labels, annotated by
 technical replicate, biological replicate, species, delivery system and
 detection method.
 
+## Preliminary colony-yield result
+
+Of 543 colony counts in Supplementary Table S6, 384 match the mouse assay
+labels `TAD_efficiency`, `GFP+`, `mono-OKMSOX`, `iPSC`, and `m`. Selecting
+the 16 variants shown in Figure 6C and the full-length SOX17FNV control leaves
+246 counts from 11 experiments. The exact S6 labels are listed in the
+[analysis configuration](config/analysis.yaml). Figure 6D shows the source
+study's colony-yield measurements.
+
+Within each experiment, average the technical repeats for each construct,
+divide by that experiment's mean full-length SOX17FNV count, and multiply by
+100. This gives one normalized yield per construct per biological experiment.
+The matched comparison includes only experiments that measured both ΔC1 and ΔC2.
+
+| Experiment | ΔC1 yield | ΔC2 yield | Difference (percentage points) |
+|---|---:|---:|---:|
+| 9 | 111.1% | 25.6% | 85.5 |
+| 10 | 100.0% | 13.0% | 87.0 |
+
+[Matched comparison CSV](results/delta_c1_vs_delta_c2.csv) ·
+[All experiment-by-construct yields](results/figure_6c_normalized_yields.csv)
+
+The two matched experiments reproduce the preliminary comparison. The number
+of experiments supports a descriptive comparison of these variants.
+
 ## Layout
 
 ```
-config/analysis.yaml   pre-specified parameters, frozen before analysis
+config/analysis.yaml   source metadata, construct labels, and analysis parameters
 src/sox17/             the library; every step lives here
 scripts/               numbered entry points, run in order
 data/raw/              fetched, never edited, never committed
 data/derived/          generated
-results/               tables, including the boundary evidence
+results/               generated colony-yield tables
 figures/
 tests/
 ```
@@ -109,7 +131,7 @@ tests/
 | 0 | Data acquisition, tidy tables | done |
 | 1 | Primer to residue boundary recovery, UniProt validation | next |
 | 2 | Construct reconstruction, alignment check | |
-| 3 | Normalisation, reproduce source Figure 6 | |
+| 3 | Normalisation and matched ΔC1/ΔC2 comparison | done |
 | 4 | The six properties, collinearity matrix | |
 | 5 | Correlations, partials, bootstrap, region residuals | |
 | 6 | Figures and poster | |

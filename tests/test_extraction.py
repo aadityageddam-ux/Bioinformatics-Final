@@ -6,13 +6,13 @@ the fetch step produced what the rest of the pipeline expects.
 
 from __future__ import annotations
 
-import pandas as pd
 import pytest
 
-from sox17 import tables
+from sox17 import colony_yield, tables
 from sox17.paths import SUPPLEMENT, load_config
 
 CFG = load_config()
+
 
 @pytest.fixture(scope="module")
 def workbook():
@@ -56,3 +56,24 @@ def test_s1_contains_the_deletion_panel_primers(workbook):
         "mSox17-TAD-R",
     ):
         assert required in names, f"primer {required!r} not recovered from S1"
+
+
+def test_matches_published_colony_counts_and_preliminary_comparison(workbook):
+    s6 = tables.extract_s6(workbook)
+    panel, assay_rows = colony_yield.select_figure_6c(
+        s6, CFG["measurement_filters"], CFG["figure_6c_variants"]
+    )
+    assert assay_rows == 384
+    assert len(panel) == 246
+    assert panel["biological_replicate"].nunique() == 11
+    assert panel["variant"].nunique() == 17
+    assert panel["variant"].eq("SOX17FNV").sum() == 33
+
+    normalized = colony_yield.normalize_colony_yield(panel, "SOX17FNV")
+    assert normalized["n_technical_replicates"].sum() == len(panel)
+    is_control = normalized["variant"].eq("SOX17FNV")
+    assert normalized.loc[is_control, "normalized_yield_percent"].eq(100).all()
+    matched = colony_yield.compare_delta_c1_c2(normalized)
+    assert matched["biological_replicate"].tolist() == [9, 10]
+    assert matched["delta_c1_yield_percent"].tolist() == pytest.approx([100 * 782 / 704, 100])
+    assert matched["delta_c2_yield_percent"].tolist() == pytest.approx([100 * 180 / 704, 100 * 96 / 740])

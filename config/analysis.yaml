@@ -4,7 +4,7 @@
 # metadata can be updated when download locations change. Record changes to
 # analysis parameters with their reason in the Git history.
 #
-# Frozen: 2026-11-12
+# Initial analysis plan: 2026-11-12
 
 sources:
   sox17_refseq_mrna: NM_011441.6     # mouse Sox17, 419 aa protein NP_035571.1
@@ -21,6 +21,10 @@ expected:
   sox17_protein_length: 419
   sox2_protein_length:  319
   s6_colony_count_rows: 543
+  mouse_assay_rows: 384
+  figure_6c_colony_count_rows: 246
+  figure_6c_constructs: 17
+  figure_6c_experiments: 11
 
 parent_construct:
   name: SOX17FNV
@@ -39,18 +43,40 @@ properties:
   - aromatic_fraction          # F + W + Y
 
 measurement_filters:
-  # Applied to Supplementary Table S6 so that no comparison crosses species or
-  # delivery system. Row counts are logged at every step.
-  species: mouse
-  detection_method: GFP_positive_colonies
-  delivery_system: monocistronic
+  # Exact labels in the parsed Supplementary Table S6 for the mouse assay.
+  category: TAD_efficiency
+  colony_type: GFP+
+  condition: mono-OKMSOX
+  cell_type: iPSC
+  species: m
+
+# Full-length SOX17FNV and the 16 variants shown alongside it in Figure 6C.
+# Order follows the figure, with the full-length control moved to the top.
+# The figure's miniSOX has its own label in S6.
+figure_6c_variants:
+  - SOX17FNV
+  - SOX17FNV_ΔC
+  - SOX17FNV_ΔC+C2
+  - SOX17FNV_ΔC+C2+C3
+  - SOX17FNV_ΔCentral*
+  - SOX17FNV_ΔCentral
+  - SOX17FNV_ΔC1ΔC2ΔC3
+  - SOX17FNV_ΔN
+  - miniSOX
+  - SOX17FNV_ΔC1ΔC3
+  - SOX17FNV_ΔC1ΔC2
+  - SOX17FNV_ΔC1
+  - SOX17FNV_ΔTA
+  - SOX17FNV_ΔC2
+  - SOX17FNV_ΔC3
+  - SOX17FNV_ΔC3*
+  - SOX17FNV_ΔTAD
 
 normalisation:
   # As described in the source paper: each construct's colony count divided by
   # the mean count for the full-length SOX17FNV control in the SAME biological
   # replicate.
   reference_construct: SOX17FNV
-  within: biological_replicate
 
 statistics:
   correlation: spearman          # rank-based; relationship need not be linear
