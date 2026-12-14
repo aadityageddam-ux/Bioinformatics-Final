@@ -30,6 +30,9 @@ tail_reference:
   protein_id: NP_035571.1
   tail_start_aa: 139  # NCBI's conserved SOX-TCF HMG-box ends at reference residue 138.
 
+poster_sensitivity:
+  assumed_delta_ta_tail_aa: 275  # Course-poster input; exact boundary remains unresolved.
+
 parent_construct:
   name: SOX17FNV
   # Triple substitution at HMG-box positions 46, 53 and 57 (Hu et al. 2023).

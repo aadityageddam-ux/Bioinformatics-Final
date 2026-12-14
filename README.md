@@ -137,13 +137,17 @@ shared experiments and miniSOX with ΔC1ΔC3 in their three shared experiments.
 Each pair retains the same tail. These comparisons are reported per
 experiment because the direction and size of the differences vary.
 
-- [Retained length versus colony yield figure](figures/tail_length_vs_colony_yield.svg)
+- Retained length versus colony yield ([SVG](figures/tail_length_vs_colony_yield.svg), [PDF](figures/tail_length_vs_colony_yield.pdf))
+- [Matched ΔC1 versus ΔC2 figure (PDF)](figures/delta_c1_vs_delta_c2.pdf)
+- [Matched N-terminal comparison figure (PDF)](figures/n_terminal_comparisons.pdf)
 - [Construct summary with experiment IDs](results/tail_length_panel.csv)
 - [Rank correlations and sensitivity analyses](results/tail_length_correlations.csv)
 - [N-terminal matched comparisons](results/n_terminal_comparisons.csv)
 
 The five secondary sequence-property analyses and full plasmid sequence
-verification remain pending.
+verification remain pending. The [researcher notes](docs/methods-and-results.md)
+explain the figure inputs, reproduce the course-poster calculation as a
+sensitivity analysis, and record the remaining poster and report work.
 
 ## Layout
 

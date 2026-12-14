@@ -40,6 +40,32 @@ def tail_length_correlations(panel: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def poster_length_sensitivity(panel: pd.DataFrame, assumed_delta_ta_length: int) -> pd.DataFrame:
+    """Recalculate the poster's rank statistics under its ΔTA length assumption."""
+    intact = panel.loc[~panel["n_terminus_deleted"]].set_index("variant")
+    poster_lengths = intact[LENGTH].copy()
+    poster_lengths.loc["SOX17FNV_ΔTA"] = assumed_delta_ta_length
+    first = int(poster_lengths.loc["SOX17FNV_ΔTAD"]) + 1
+    last = int(poster_lengths.loc["SOX17FNV_ΔC3"]) - 1
+    records = []
+    for assumed_delta_c3_star_length in [None, *range(first, last + 1)]:
+        lengths = poster_lengths.copy()
+        lengths.loc["SOX17FNV_ΔC3*"] = assumed_delta_c3_star_length
+        lengths = lengths.dropna()
+        rho = spearmanr(lengths.astype(float), intact.loc[lengths.index, "mean_yield_percent"]).statistic
+        records.append(
+            {
+                "assumed_delta_ta_tail_aa": assumed_delta_ta_length,
+                "assumed_delta_c3_star_tail_aa": assumed_delta_c3_star_length,
+                "n_constructs": len(lengths),
+                "spearman_rho": rho,
+            }
+        )
+    results = pd.DataFrame(records)
+    results["assumed_delta_c3_star_tail_aa"] = results["assumed_delta_c3_star_tail_aa"].astype("Int64")
+    return results
+
+
 def n_terminal_comparisons(normalized: pd.DataFrame) -> pd.DataFrame:
     yields = normalized.pivot(index="biological_replicate", columns="variant", values=YIELD)
     groups = []
