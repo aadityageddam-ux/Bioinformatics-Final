@@ -39,7 +39,7 @@ workflow runs through `make reproduce` when GNU Make is available.
 
 ## Earlier poster sensitivity analysis
 
-The [published poster](../poster/sox17fnv-research-day-poster.pdf) reports
+The [published poster](../poster/PUBH3201_Poster.pdf) reports
 Spearman ρ = 0.779 for the 13 constructs in the main analysis. An earlier
 draft reported ρ = 0.777 for 14 constructs and assigned ΔTA a retained length
 of 275 residues, based on a

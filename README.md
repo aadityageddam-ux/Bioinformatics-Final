@@ -9,7 +9,7 @@ Aaditya Geddam.
 
 Read the [research report](report/sox17fnv-report.md), download the
 [report PDF](report/sox17fnv-report.pdf), or view the
-[Research Day poster](poster/sox17fnv-research-day-poster.pdf).
+[Research Day poster](poster/PUBH3201_Poster.pdf).
 
 ## The question
 
